@@ -99,8 +99,8 @@ echo "Generating fstab..."
 fstabgen -U /mnt >> /mnt/etc/fstab
 
 # 13. Copy Stage 2 Script into Chroot
-cp "${SCRIPT_DIR}/configure-artix.sh" /mnt/root/configure-artix.sh
-chmod +x /mnt/root/configure-artix.sh
+cp "${SCRIPT_DIR}/configure-artix.sh" /mnt/root/02_2_configure-artix.sh
+chmod +x /mnt/root/02_2_configure-artix.sh
 
 echo "Stage 1 complete. Entering chroot for Stage 2..."
-artix-chroot /mnt /root/configure-artix.sh
+artix-chroot /mnt /root/02_2_configure-artix.sh
