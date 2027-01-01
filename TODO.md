@@ -44,3 +44,8 @@ echo 'awww-daemon &' >> ~/.config/mango/autostart.sh
 
 pacman -Sy
 pacman -Si nvidia-580xx-settings libxnvctrl-580xx lib32-nvidia-580xx-utils lib32-opencl-nvidia-580xx >/dev/null
+
+
+
+check also 
+https://github.com/clem612/ryofiles
