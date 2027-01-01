@@ -9,7 +9,7 @@ bash mango-mybinds.sh
 
 dbus-run-session mango
 
-
+yay -S awww
 
 cp ~/.config/waybar/config.jsonc ~/.config/waybar/config.jsonc.old
 cp ~/.config/waybar/style.css ~/.config/waybar/style.css.old
@@ -25,3 +25,17 @@ blur_optimized=1
 EOF
 mmsg dispatch reload_config
 pkill -x waybar; waybar &
+
+
+
+cat > ~/.config/mango/wall.sh <<'EOF'
+#!/usr/bin/env bash
+dir="$HOME/Pictures/Wallpapers"
+pick=$(ls "$dir" | rofi -dmenu -p wallpaper) || exit 0
+[ -n "$pick" ] || exit 0
+awww img "$dir/$pick" --transition-type grow
+matugen image "$dir/$pick" --source-color-index 0
+EOF
+
+sed -i '/swaybg/d' ~/.config/mango/autostart.sh
+echo 'awww-daemon &' >> ~/.config/mango/autostart.sh
