@@ -169,8 +169,8 @@ fstabgen -U /mnt > /mnt/etc/fstab
 # Copy Stage 2
 echo "==> Preparing Stage 2..."
 
-cp "$STAGE2" /mnt/root/configure-artix.sh
-chmod 700 /mnt/root/configure-artix.sh
+cp "$STAGE2" /mnt/root/02_2_configure-artix.sh
+chmod 700 /mnt/root/02_2_configure-artix.sh
 
 # Enter chroot
 echo
@@ -179,4 +179,4 @@ echo " Stage 1 complete."
 echo " Starting Stage 2..."
 echo "=================================================="
 
-artix-chroot /mnt /root/configure-artix.sh
+artix-chroot /mnt /root/02_2_configure-artix.sh
