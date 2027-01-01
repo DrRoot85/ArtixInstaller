@@ -1,0 +1,104 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 40,
+  "margin-top": 4,
+  "margin-left": 10,
+  "margin-right": 10,
+  "spacing": 8,
+  "modules-left": [
+    "custom/logo",
+    "mango/workspaces",
+    "wlr/taskbar"
+  ],
+  "modules-center": [
+    "mpris",
+    "clock"
+  ],
+  "modules-right": [
+    "tray",
+    "battery",
+    "wireplumber",
+    "group/radio",
+    "custom/notify"
+  ],
+  "custom/logo": {
+    "format": "",
+    "tooltip": false,
+    "on-click": "rofi -show drun"
+  },
+  "mango/workspaces": {
+    "format": "{name}",
+    "hide-empty": true,
+    "on-click": "activate",
+    "on-click-right": "toggle"
+  },
+  "wlr/taskbar": {
+    "format": "{icon}",
+    "icon-size": 18,
+    "on-click": "activate",
+    "on-click-middle": "close"
+  },
+  "mpris": {
+    "format": "{player_icon}",
+    "format-paused": "{player_icon}",
+    "player-icons": {
+      "default": "",
+      "spotify": "",
+      "firefox": ""
+    },
+    "tooltip-format": "{artist} - {title}",
+    "on-click": "play-pause"
+  },
+  "clock": {
+    "format": "{:%a %b %d %I:%M %p}  ",
+    "tooltip-format": "<tt>{calendar}</tt>"
+  },
+  "tray": {
+    "icon-size": 16,
+    "spacing": 8
+  },
+  "battery": {
+    "format": "{capacity}%  {icon}",
+    "format-charging": "{capacity}%  ",
+    "format-icons": [
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "states": {
+      "critical": 15
+    }
+  },
+  "wireplumber": {
+    "format": "{volume}%  ",
+    "format-muted": "muted  ",
+    "on-click": "wpctl set-mute @DEFAULT_SINK@ toggle"
+  },
+  "group/radio": {
+    "orientation": "horizontal",
+    "modules": [
+      "bluetooth",
+      "network"
+    ]
+  },
+  "bluetooth": {
+    "format": "",
+    "on-click": "blueman-manager"
+  },
+  "network": {
+    "format-wifi": "",
+    "format-ethernet": "",
+    "format-disconnected": "",
+    "tooltip-format": "{essid} {signalStrength}%",
+    "on-click": "foot nmtui"
+  },
+  "custom/notify": {
+    "format": "",
+    "tooltip": false,
+    "on-click": "dunstctl set-paused toggle",
+    "on-click-right": "dunstctl history-pop"
+  }
+}
