@@ -49,3 +49,11 @@ pacman -Si nvidia-580xx-settings libxnvctrl-580xx lib32-nvidia-580xx-utils lib32
 
 check also 
 https://github.com/clem612/ryofiles
+
+
+
+also Check 
+
+https://github.com/haikal-hakim/athena
+
+
