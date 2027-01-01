@@ -27,9 +27,17 @@ if mount | grep -q "${TARGET_DISK}"; then
     exit 1
 fi
 
+# Stage 2 must exist before we erase anything
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ ! -f "${SCRIPT_DIR}/configure-artix.sh" ]; then
+    echo "Error: configure-artix.sh not found next to this script." >&2
+    exit 1
+fi
+
 # 3. Warning & Confirmation
+lsblk -o NAME,SIZE,MODEL "${TARGET_DISK}"
 echo "WARNING: All data on ${TARGET_DISK} will be completely erased!"
-read -p "Type 'ERASE' to confirm: " confirmation
+read -r -p "Type 'ERASE' to confirm: " confirmation
 if [ "$confirmation" != "ERASE" ]; then
     echo "Aborted by user."
     exit 1
@@ -38,15 +46,16 @@ fi
 # 4. Synchronize system time
 rc-service ntpd start || true
 
-# 5. Partitioning via sgdisk (EFI 1G, Swap 8G, Root Remainder)
+# 5. Partitioning via sgdisk (EFI 2G, Swap 16G, Root Remainder)
 echo "Partitioning ${TARGET_DISK}..."
 wipefs -a "${TARGET_DISK}"
 sgdisk -Z "${TARGET_DISK}"
 
-sgdisk -n 1:0:+1G -t 1:ef00 -c 1:"EFI" "${TARGET_DISK}"
-sgdisk -n 2:0:+8G -t 2:8200 -c 2:"SWAP" "${TARGET_DISK}"
+sgdisk -n 1:0:+2G -t 1:ef00 -c 1:"EFI" "${TARGET_DISK}"
+sgdisk -n 2:0:+16G -t 2:8200 -c 2:"SWAP" "${TARGET_DISK}"
 sgdisk -n 3:0:0   -t 3:8300 -c 3:"ROOT" "${TARGET_DISK}"
 partprobe "${TARGET_DISK}"
+udevadm settle
 
 EFI_PART="${TARGET_DISK}p1"
 SWAP_PART="${TARGET_DISK}p2"
@@ -65,47 +74,31 @@ fatlabel "${EFI_PART}" ESP
 # 8. Set up LUKS2 Encryption with GRUB-compatible PBKDF2
 echo "Configuring LUKS2 encryption on ${ROOT_PART}..."
 cryptsetup luksFormat --type luks2 --pbkdf pbkdf2 "${ROOT_PART}"
-cryptsetup luksOpen "${ROOT_PART}" main
+cryptsetup luksOpen --allow-discards "${ROOT_PART}" main
 
-# 9. Format Btrfs inside LUKS container
-echo "Formatting Btrfs filesystem..."
-mkfs.btrfs -L MAIN /dev/mapper/main
+# 9. Format ext4 inside LUKS container (1% reserved instead of 5%)
+echo "Formatting ext4 filesystem..."
+mkfs.ext4 -L MAIN -m 1 /dev/mapper/main
 
-# 10. Create Btrfs Subvolumes
-echo "Creating Btrfs subvolumes..."
-mount /dev/mapper/main /mnt
-cd /mnt
-btrfs subvolume create @
-btrfs subvolume create @home
-btrfs subvolume create @snapshots
-btrfs subvolume create @log
-btrfs subvolume create @cache
-cd -
-umount /mnt
-
-# 11. Mount Subvolumes
-echo "Mounting subvolumes to /mnt..."
-mkdir -p /mnt/{home,.snapshots,var/log,var/cache}
-
-mount -o noatime,compress=zstd:3,discard=async,subvol=@ /dev/mapper/main /mnt
-mount -o noatime,compress=zstd:3,discard=async,subvol=@home /dev/mapper/main /mnt/home
-mount -o noatime,compress=zstd:3,discard=async,subvol=@snapshots /dev/mapper/main /mnt/.snapshots
-mount -o noatime,compress=zstd:3,discard=async,subvol=@log /dev/mapper/main /mnt/var/log
-mount -o noatime,compress=zstd:3,discard=async,subvol=@cache /dev/mapper/main /mnt/var/cache
-
+# 10. Mount
+echo "Mounting to /mnt..."
+mount -o noatime /dev/mapper/main /mnt
 mkdir -p /mnt/boot
 mount "${EFI_PART}" /mnt/boot
 
-# 12. Install Base System Packages
+# 11. Install Base System Packages
 echo "Installing base system and hardware packages..."
-basestrap /mnt base base-devel openrc elogind-openrc linux linux-firmware dkms nvidia-580xx-dkms linux-headers nvidia-580xx-utils nvidia-utils-openrc opencl-nvidia-580xx linux-firmware-nvidia nvidia-580xx-settings libxnvctrl-580xx lib32-nvidia-580xx-utils lib32-opencl-nvidia-580xx vim btrfs-progs dosfstools util-linux sudo intel-ucode
+basestrap /mnt base base-devel openrc elogind-openrc linux linux-headers linux-firmware linux-firmware-nvidia intel-ucode \
+  grub efibootmgr cryptsetup cryptsetup-openrc e2fsprogs dosfstools util-linux \
+  networkmanager networkmanager-openrc chrony chrony-openrc sudo vim \
+  dkms nvidia-580xx-dkms nvidia-580xx-utils nvidia-580xx-settings libxnvctrl-580xx \
+  nvidia-utils-openrc opencl-nvidia-580xx lib32-nvidia-580xx-utils lib32-opencl-nvidia-580xx
 
-# 13. Generate fstab
+# 12. Generate fstab
 echo "Generating fstab..."
 fstabgen -U /mnt >> /mnt/etc/fstab
 
-# 14. Copy Stage 2 Script into Chroot
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# 13. Copy Stage 2 Script into Chroot
 cp "${SCRIPT_DIR}/configure-artix.sh" /mnt/root/configure-artix.sh
 chmod +x /mnt/root/configure-artix.sh
 
