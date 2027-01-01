@@ -92,7 +92,7 @@ basestrap /mnt base base-devel openrc elogind-openrc linux linux-headers linux-f
   grub efibootmgr cryptsetup cryptsetup-openrc e2fsprogs dosfstools util-linux \
   networkmanager networkmanager-openrc chrony chrony-openrc sudo vim \
   dkms nvidia-580xx-dkms nvidia-580xx-utils nvidia-580xx-settings libxnvctrl-580xx \
-  nvidia-utils-openrc opencl-nvidia-580xx lib32-nvidia-580xx-utils lib32-opencl-nvidia-580xx
+  nvidia-utils-openrc opencl-nvidia-580xx lib32-nvidia-580xx-utils lib32-opencl-nvidia-580xx bash-completion
 
 # 12. Generate fstab
 echo "Generating fstab..."
