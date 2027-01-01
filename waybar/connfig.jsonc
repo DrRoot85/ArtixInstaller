@@ -93,12 +93,12 @@
     "format-ethernet": "",
     "format-disconnected": "",
     "tooltip-format": "{essid} {signalStrength}%",
-    "on-click": "foot nmtui"
+    "on-click": "kitty nmtui"
   },
   "custom/notify": {
     "format": "",
     "tooltip": false,
-    "on-click": "dunstctl set-paused toggle",
-    "on-click-right": "dunstctl history-pop"
+    "on-click": "makoctl mode -t do-not-disturb",
+    "on-click-right": "makoctl restore"
   }
 }
